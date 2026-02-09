@@ -1,0 +1,47 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    container_name: chronos_app
+    volumes:
+      - .:/var/www
+    environment:
+      - APP_ENV=dev
+      - APP_SECRET=${APP_SECRET:-5e8d89e8f6e8f6e8f6e8f6e8f6e8f6e8}
+      - DATABASE_URL=mysql://root:root@database:3306/chronos?serverVersion=10.11-MariaDB&charset=utf8mb4
+      - MESSENGER_TRANSPORT_DSN=redis://redis:6379/0
+    depends_on:
+      - database
+      - redis
+
+  web:
+    image: nginx:stable-alpine
+    container_name: chronos_web
+    ports:
+      - "8088:80"
+    volumes:
+      - .:/var/www
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - app
+
+  database:
+    image: mariadb:10.11
+    container_name: chronos_db
+    environment:
+      - MYSQL_ROOT_PASSWORD=root
+      - MYSQL_DATABASE=chronos
+    ports:
+      - "3309:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+
+  redis:
+    image: redis:alpine
+    container_name: chronos_redis
+    ports:
+      - "6382:6379"
+
+volumes:
+  db_data:

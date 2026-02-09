@@ -1,0 +1,7 @@
+services:
+  app:
+    environment:
+      - XDEBUG_MODE=${XDEBUG_MODE:-off}
+    # build:
+    #   args:
+    #     - INSTALL_XDEBUG=true
